@@ -1,0 +1,35 @@
+name: CI - Module 5 Part 3
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v2
+
+      - name: Build Docker images
+        run: docker compose build
+
+      - name: Run containers
+        run: docker compose up -d
+
+      - name: Wait for services to start
+        run: sleep 15
+
+      - name: Test frontend is reachable
+        run: curl -f http://localhost/ || exit 1
+
+      - name: Test backend is reachable via Nginx
+        run: curl -f http://localhost/api/login || exit 1
+
+      - name: Shut down containers
+        run: docker compose down -v
